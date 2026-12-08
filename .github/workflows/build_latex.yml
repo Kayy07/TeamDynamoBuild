@@ -45,6 +45,13 @@ jobs:
       - name: Auto-test the report
         run: bash tests/check_report.sh "$REPORT_DIR" "$REPORT_NAME"
 
+      - name: Upload LaTeX log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: latex-log-${{ github.run_number }}
+          path: ${{ env.REPORT_DIR }}/${{ env.REPORT_NAME }}.log
+
       - name: Zip the report
         run: |
           mkdir -p out
