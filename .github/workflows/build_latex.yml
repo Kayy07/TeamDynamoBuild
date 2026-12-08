@@ -8,7 +8,15 @@ on:
   pull_request:
     branches:
       - main
-  workflow_dispatch:
+  workflow_dispatch: # in terminal: gh workflow run build_latex.yml
+
+env:
+  REPORT_DIR: 2026F_SSW423_Group_01_Dynamo
+  REPORT_NAME: SeniorDesignReportTemplate
+  FRONTEND_DIR: dynamo-research 
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -34,8 +42,76 @@ jobs:
           latexmk_use_xelatex: false
           # args: -interaction=nonstopmode -file-line-error
 
-      - name: Upload compiled PDF
+      - name: Auto-test the report
+        run: bash tests/check_report.sh "$REPORT_DIR" "$REPORT_NAME"
+
+      - name: Zip the report
+        run: |
+          mkdir -p out
+          zip -j "out/Senior-Design-Report-build-${{ github.run_number }}.zip" \
+            "$REPORT_DIR/$REPORT_NAME.pdf" "$REPORT_DIR/buildinfo.tex"
+
+      - name: Upload report zip
         uses: actions/upload-artifact@v4
         with:
-          name: Senior-Design-Report
-          path: 2026F_SSW423_Group_01_Dynamo/SeniorDesignReportTemplate.pdf
+          name: Senior-Design-Report-build-${{ github.run_number }}
+          path: out/*.zip
+          retention-days: 90
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.FRONTEND_DIR }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ${{ env.FRONTEND_DIR }}/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Auto-test the frontend build
+        run: node --test "$GITHUB_WORKSPACE/tests/smoke.test.mjs"
+        env:
+          BUILD_PATH: dist
+
+      - name: Zip the frontend build
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cd dist && zip -r "$GITHUB_WORKSPACE/out/Frontend-build-${{ github.run_number }}.zip" .
+
+      - name: Upload frontend zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: Frontend-build-${{ github.run_number }}
+          path: out/*.zip
+          retention-days: 90
+
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: [build, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build zips
+        uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Build ${{ github.run_number }}
+          body: "Automated build from commit ${{ github.sha }}"
+          files: out/*.zip
