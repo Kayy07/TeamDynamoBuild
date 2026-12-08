@@ -1,0 +1,84 @@
+\chapter{Milestone 3 - Project Preliminary Design}
+\ChapterLabel{Milestone3}
+
+\section{Alpha Application Demonstration}
+For Milestone 3, our team worked on an alpha version of Dynamo that shows the basic frontend design and the progress made on the backend.
+
+The frontend is built using React and includes a login page, homepage, and file repository. The homepage gives users a brief introduction to Dynamo and provides a link to the file repository, where they can view research files and access the upload interface. 
+
+The alpha demo shows what we have completed so far and what still needs to be worked on. One of our main goals moving forward is to finish connecting the frontend to the backend and storage systems.
+
+\section{Application Version}
+The current version of the application shown during our alpha demonstration is \textbf{1.1.7}. This version number corresponds to the version of our project documentation, making it easier to keep track of changes made to Dynamo as development continues. Here is a prior build showcasing our versioning:
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth,height=0.73\textheight,keepaspectratio]{png/screenshots/autobuild-versioning.png}
+\caption{ZIP File Versioning Report Build Output}
+\label{fig:ZIPFileVersion}
+\end{figure}
+
+\section{Use Case Diagram}
+The use case diagram shows the different actions that users can perform on the Dynamo research platform. There are two main types of users: the Researcher or Project Owner and the Student.
+
+Both users can create an account, log in, browse research projects, explore scientific concepts, examine figures and supporting data, and reproduce research results. The Researcher or Project Owner has more features available to them. These include managing research artifacts, reviewing experiment history and results, managing collaboration and access, uploading research papers, and registering published papers using a DOI.
+
+This diagram helps explain how Dynamo can be used by both researchers who upload and manage their work and students who want to explore and better understand research.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.9\textwidth,height=0.9\textheight,keepaspectratio]{eps/dsnUseCases/DynamoUseCases.eps}
+\caption{Dynamo Use Case Diagram
+\label{Figure:DynamoUseCaseDiagramDemo}}
+\end{figure}
+\index{use case diagram}
+
+\clearpage
+
+\section{Class Diagram}
+The class diagram shows how the backend of Dynamo is organized and what each class is responsible for. Our backend uses Node.js and Express. The code is separated into different sections, including routes, services, and database connections. AuthRoutes handles user registration, login, logout, and account information. UserRoutes handles user profiles and research materials connected to each user. AuthorRoutes author information, while PaperRoutes handles research papers and their related files. FileRoutes is responsible for uploading and downloading research files. Other services help with authentication, checking uploaded files, and communicating with the database and file storage. Right now, these are not organized into classes, but will be soon.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.9\textwidth,height=0.9\textheight,keepaspectratio]{diagrams/dsnClassDiagram/dynamofrontendclassdiagram.pdf}
+\caption{Dynamo Class Diagram
+\label{Figure:DynamoClassDiagramDemo}}
+\end{figure}
+\index{class diagram}
+
+\clearpage
+
+\section{Sequence Diagram}
+The sequence diagram shows the steps involved when a user creates an account and logs into Dynamo.
+
+When a user registers, they enter their information through the React frontend. The frontend then sends the registration request to the Node.js and Express backend. The backend processes the information, hashes the user's password for security, and sends the account information to ScyllaDB for storage. Once the account has been created, the backend sends a response to the frontend. When a user logs in, they enter their email and password. The backend checks the account information stored in ScyllaDB and verifies that the password is correct. If the login is successful, the user can access the logged-in homepage.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.9\textwidth,height=0.9\textheight,keepaspectratio]{eps/milestone3eps/dsnAuthenticationSequence.eps}
+\caption{Dynamo Sequence Diagram
+\label{Figure:DynamoSequenceDiagramDemo}}
+\end{figure}
+\index{sequence diagram}
+
+\section{Deployment Diagram}
+The deployment diagram shows where the main parts of Dynamo are located and how they communicate with each other. 
+
+Users access Dynamo through a web browser on their laptop. The frontend communicates with the application server through HTTPS. the server contains the Node.js and Express backend, which handles requests from users and manages the application's main functions. 
+
+The backend connects to two storage systems: ScyllaDB and Docker Volume. ScyllaDB is used to store information about research files, such as file details and version history. Docker Volume is used to store the actual research files, including papers, datasets, code, and other supporting materials. This means that ScyllaDB keeps track of information about the files, while Docker Volume stores the files themselves.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.9\textwidth,height=0.9\textheight,keepaspectratio]{png/Deployment Diagram.png}
+\caption{Deployment Diagram
+\label{Figure:DynamoDeploymentDiagram}}
+\end{figure}
+\index{use case diagram}
+
+\section{Milestone 3 Status}
+For Milestone 3, our team has made progress in both the design and development of Dynamo.
+
+We made the basic frontend pages and worked on the backend structure. We also updated our diagrams to show the application's features, classes, user interactions, and deployment design.
+
+There is still work to be done before Dynamo is fully functional . Our next steps include making the methods into classes, completing the authentication process, improving file uploads and management, and testing the application.
