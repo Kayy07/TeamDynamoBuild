@@ -1,0 +1,25 @@
+set -euo pipefail
+
+DIR="${1:-report}"
+NAME="${2:-main}"
+PDF="$DIR/$NAME.pdf"
+LOG="$DIR/$NAME.log"
+fail=0
+
+if [[ -s "$PDF" ]]; then
+  echo "PASS: $PDF exists ($(stat -c%s "$PDF") bytes)"
+else
+  echo "FAIL: $PDF is missing or empty"; fail=1
+fi
+
+if [[ -f "$LOG" ]]; then
+  if grep -qE "undefined references|Reference .* undefined|Citation .* undefined" "$LOG"; then
+    echo "FAIL: undefined references or citations found in $LOG"
+    grep -E "Reference .* undefined|Citation .* undefined" "$LOG" | head -n 10
+    fail=1
+  else
+    echo "PASS: no undefined references or citations"
+  fi
+fi
+
+exit $fail
