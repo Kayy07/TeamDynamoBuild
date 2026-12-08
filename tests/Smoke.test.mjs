@@ -1,6 +1,3 @@
-// Smoke test for the frontend build. Uses Node's built-in test runner,
-// so it needs no extra packages: run with `node --test tests/smoke.test.mjs`
-// from the frontend folder after `npm run build`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
