@@ -208,22 +208,23 @@ use the same traceability columns.
 \bottomrule
 \endlastfoot
 
+% add \TestCaseRef{}} to test cases once made
 \RequirementID{REQ-B-001} & The system shall make research artifacts such as data, the research paper, and simulation code publicly available. & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-001} &
-\UseCaseRef{UC-001} & \TestCaseRef{TC-009} \\
+\UseCaseRef{UC-001} & TC-009 \\
 
 
 \hline
 \RequirementID{REQ-B-002} & The system shall track experiments and their results. & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-016} &
-\UseCaseRef{UC-007} & \TestCaseRef{TC-014} \\
+\UseCaseRef{UC-007} & TC-014 \\
 \hline
 \RequirementID{REQ-B-003} & The system shall explain the fundamental concepts of the field that are relevant to the research. & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-003} &
-\UseCaseRef{UC-002} & \TestCaseRef{TC-015} \\
+\UseCaseRef{UC-002} & TC-015 \\
 \hline
 \RequirementID{REQ-B-004} & The system shall explain key figures in depth. & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-003} &
-\UseCaseRef{UC-003} & \TestCaseRef{TC-016} \\
+\UseCaseRef{UC-003} & TC-016 \\
 \hline
 \RequirementID{REQ-B-005} & The system shall explain how to reproduce the research & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-004} &
-\UseCaseRef{UC-004} & \TestCaseRef{TC-017} \\
+\UseCaseRef{UC-004} & TC-017 \\
 \end{tabularx}
 
 \clearpage
@@ -247,30 +248,30 @@ use the same traceability columns.
 \bottomrule
 \endlastfoot
 \RequirementID{REQ-F-001} & The system shall have a wiki where researchers can define concepts relevant to their research & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-002} &
-\UseCaseRef{UC-002} & \TestCaseRef{TC-018}\\
+\UseCaseRef{UC-002} & TC-018\\
 
 \RequirementID{REQ-F-002} & The system shall contain a log of research progress & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-016} &
-\UseCaseRef{UC-007} & \TestCaseRef{TC-019}\\
+\UseCaseRef{UC-007} & TC-019\\
 
 \RequirementID{REQ-F-003} & The system shall be able to find papers from DOIs & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-020} &
-\UseCaseRef{UC-005}, \UseCaseRef{UC-009} & \TestCaseRef{TC-006}\\
+\UseCaseRef{UC-005}, \UseCaseRef{UC-009} & TC-006\\
 
 \RequirementID{REQ-F-004} & The system shall be able to identify the authors of a paper. & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-014}, \UserStoryRef{US-020},
 \UserStoryRef{US-022}&
-\UseCaseRef{UC-009} & \TestCaseRef{TC-006}\\
+\UseCaseRef{UC-009} & TC-006\\
 
 \RequirementID{REQ-F-005} & The system shall be able to verify that a user is the author of a paper. & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-014}, \UserStoryRef{US-020},
 \UserStoryRef{US-022}&
-\UseCaseRef{UC-009} & \TestCaseRef{TC-006}\\
+\UseCaseRef{UC-009} & TC-006\\
 
 \RequirementID{REQ-F-006} & The system shall be able to parse a paper to autofill content fields & \gls{should} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-014}, \UserStoryRef{US-020},
 \UserStoryRef{US-022}&
-\UseCaseRef{UC-009} & \TestCaseRef{TC-006}\\
+\UseCaseRef{UC-009} & TC-006\\
 
 \RequirementID{REQ-F-007} & The system shall support pdf uploads of papers & \gls{should} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-023} &
-\UseCaseRef{UC-010} & \TestCaseRef{TC-006}\\
+\UseCaseRef{UC-010} & TC-006\\
 
-%\RequirementID{REQ-F-003} & The system shall  & \gls{would} & \ReqStatusOpen & \NoVersion & \UseCaseRef{UC-003} & \TestCaseRef{TC-003}\\
+%\RequirementID{REQ-F-003} & The system shall  & \gls{would} & \ReqStatusOpen & \NoVersion & \UseCaseRef{UC-003} & TC-003}\\
 \end{tabularx}
 
 \subsection{Quality Requirements}
@@ -295,19 +296,19 @@ use the same traceability columns.
 \endlastfoot
 
 \RequirementID{REQ-Q-001} & The system shall allow users to upload, view, and manage research artifacts through a standard web browser without requiring programming knowledge. & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-008} &
-\UseCaseRef{UC-005} & \TestCaseRef{TC-010}\\
+\UseCaseRef{UC-005} & TC-010\\
 
 \RequirementID{REQ-Q-002} & The system shall maintain a timestamped version history for each research artifact to support traceability and reproducibility. & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-015} &
-\UseCaseRef{UC-005} & \TestCaseRef{TC-002}\\
+\UseCaseRef{UC-005} & TC-002\\
 
 \RequirementID{REQ-Q-003} & The system shall preserve the contents of uploaded research artifacts without modification when the artifacts are stored or retrieved. & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-001} &
-\UseCaseRef{UC-001}, \UseCaseRef{UC-005} & \TestCaseRef{TC-003}\\
+\UseCaseRef{UC-001}, \UseCaseRef{UC-005} & TC-003\\
 
 \RequirementID{REQ-Q-004} & The system shall allow users to retrieve a stored research artifact within five seconds under the reference workload. & \gls{should} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-001} &
-\UseCaseRef{UC-001} & \TestCaseRef{TC-024}\\
+\UseCaseRef{UC-001} & TC-024\\
 
 \RequirementID{REQ-Q-005} & The system shall provide access to research project documentation and artifacts to authorized users without requiring modification of the original research paper. & \gls{should} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-001} &
-\UseCaseRef{UC-001}, \UseCaseRef{UC-005} & \TestCaseRef{TC-025}\\
+\UseCaseRef{UC-001}, \UseCaseRef{UC-005} & TC-025\\
 
 \RequirementID{REQ-Q-006} & The system shall provide search results within 5 seconds. & \gls{should} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-021} & \UseCaseRef{UC-001} & \\
 
@@ -341,10 +342,10 @@ use the same traceability columns.
 \endlastfoot
 
 \RequirementID{REQ-I-001} & The system shall provide browser-based controls that allow a researcher to upload and edit research artifacts without writing code or installing local tools. & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-008} &
-\UseCaseRef{UC-005} & \TestCaseRef{TC-029}\\
+\UseCaseRef{UC-005} & TC-029\\
 
 \RequirementID{REQ-I-002} & The system shall provide user-interface controls for uploading and displaying video research artifacts within a research project. & \gls{should} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-009} &
-\UseCaseRef{UC-005} & \TestCaseRef{TC-020}\\
+\UseCaseRef{UC-005} & TC-020\\
 \end{tabularx}
 
 \subsection{Security Requirements}
@@ -369,22 +370,22 @@ use the same traceability columns.
 \endlastfoot
 
 \RequirementID{REQ-S-001} & The system shall require authorization before a user can create, edit, or delete research artifacts. & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-008} &
-\UseCaseRef{UC-005} & \TestCaseRef{TC-030}\\
+\UseCaseRef{UC-005} & TC-030\\
 
 \RequirementID{REQ-S-002} & The system shall only allow whitelisted accounts to manage and edit paper materials. & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-009} &
-\UseCaseRef{UC-005}, \UseCaseRef{UC-008} & \TestCaseRef{TC-004}\\
+\UseCaseRef{UC-005}, \UseCaseRef{UC-008} & TC-004\\
 
 \RequirementID{REQ-S-003} & The system shall allow users to log into their account with a password. & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-009} &
-\UseCaseRef{UC-005} & \TestCaseRef{TC-021}\\
+\UseCaseRef{UC-005} & TC-021\\
 
 \RequirementID{REQ-S-004} & The system shall allow users without accounts to view papers. & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-009} &
-\UseCaseRef{UC-001} & \TestCaseRef{TC-022}\\
+\UseCaseRef{UC-001} & TC-022\\
 
 \RequirementID{REQ-S-005} & The system shall provide a way for users to recover their account if they forgot their password & \gls{should} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-009} &
-\UseCaseRef{UC-005} & \TestCaseRef{TC-023}\\
+\UseCaseRef{UC-005} & TC-023\\
 
 \RequirementID{REQ-S-006} & The system shall only allow users with accounts to attempt to upload papers. & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-023} &
-\UseCaseRef{UC-011} & \TestCaseRef{TC-030}\\
+\UseCaseRef{UC-011} & TC-030\\
 
 \end{tabularx}
 
@@ -421,7 +422,7 @@ The system shall allow users to upload Docker images, code, images, and videos. 
 \NoVersion &
 \UserStoryRef{US-001}&
 \UseCaseRef{UC-005} &
-\TestCaseRef{TC-001}\\
+TC-001\\
 
 \RequirementID{REQ-D-003} &
 The system shall associate each output dataset with a unique identifier corresponding to the parameters and assumptions that produced it. &
@@ -430,7 +431,7 @@ The system shall associate each output dataset with a unique identifier correspo
 \NoVersion &
 \UserStoryRef{US-003}&
 \UseCaseRef{UC-007} &
-\TestCaseRef{TC-026}\\
+TC-026\\
 
 \RequirementID{REQ-D-004} &
 The system shall record metadata describing the software version, simulation code version, configuration, and computational environment used to generate each dataset. &
@@ -439,7 +440,7 @@ The system shall record metadata describing the software version, simulation cod
 \NoVersion &
 \UserStoryRef{US-004} &
 \UseCaseRef{UC-004}, \UseCaseRef{UC-005}, \UseCaseRef{UC-007} &
-\TestCaseRef{TC-027}\\
+TC-027\\
 
 \RequirementID{REQ-D-005} &
 The system shall record the processing and analysis procedures used to transform raw simulation data into derived results. &
@@ -448,7 +449,7 @@ The system shall record the processing and analysis procedures used to transform
 \NoVersion &
 \UserStoryRef{US-003} &
 \UseCaseRef{UC-003}, \UseCaseRef{UC-004}, \UseCaseRef{UC-005} &
-\TestCaseRef{TC-028}\\
+TC-028\\
 
 \RequirementID{REQ-D-006} &
 The system shall retain sufficient data and metadata for another researcher to reproduce a documented simulation and its associated analysis. &
@@ -457,7 +458,7 @@ The system shall retain sufficient data and metadata for another researcher to r
 \NoVersion &
 \UserStoryRef{US-004} &
 \UseCaseRef{UC-004}, \UseCaseRef{UC-005} &
-\TestCaseRef{TC-011}\\
+TC-011\\
 
 \RequirementID{REQ-D-007} &
 The system shall allow researchers to upload DOIs of their previous work and autofill information for a paper on the platform. &
@@ -466,12 +467,12 @@ The system shall allow researchers to upload DOIs of their previous work and aut
 \NoVersion &
 \UserStoryRef{US-020}&
 \UseCaseRef{UC-009} &
-\TestCaseRef{TC-005}\\
+TC-005\\
 
 \RequirementID{REQ-D-008} &
 The system shall allow users to upload a maximum of 1GB of data, including the paper and figures. & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-020} &
 \UseCaseRef{UC-005} & 
-\TestCaseRef{TC-007}\\
+TC-007\\
 
 \end{tabularx}
 
@@ -496,19 +497,19 @@ The system shall allow users to upload a maximum of 1GB of data, including the p
 \bottomrule
 \endlastfoot
 \RequirementID{REQ-C-001} & The system shall support the deployment platform and browser versions identified in the approved deployment baseline. & \gls{must} & \ReqStatusDone & 1.0 & \UserStoryRef{US-001}, \UserStoryRef{US-002}, \UserStoryRef{US-003} &
-\UseCaseRef{UC-001}, \UseCaseRef{UC-002}, \UseCaseRef{UC-003}, \UseCaseRef{UC-004}, \UseCaseRef{UC-005}, \UseCaseRef{UC-007}, \UseCaseRef{UC-008}, \UseCaseRef{UC-009} & \TestCaseRef{TC-008}\\
+\UseCaseRef{UC-001}, \UseCaseRef{UC-002}, \UseCaseRef{UC-003}, \UseCaseRef{UC-004}, \UseCaseRef{UC-005}, \UseCaseRef{UC-007}, \UseCaseRef{UC-008}, \UseCaseRef{UC-009} & TC-008\\
 
 \RequirementID{REQ-C-002} & The system shall operate as a browser-based application without requiring users to install a native client application or development tools. & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-008} &
-\UseCaseRef{UC-005} & \TestCaseRef{TC-012}\\
+\UseCaseRef{UC-005} & TC-012\\
 
 \RequirementID{REQ-C-003} & The system shall provide the same core research-project functions across the operating-system and browser combinations in the approved deployment baseline. & \gls{must} & \ReqStatusOpen & \NoVersion & \UserStoryRef{US-018}, \UserStoryRef{US-019} &
-\UseCaseRef{UC-001}, \UseCaseRef{UC-005} & \TestCaseRef{TC-013}\\
+\UseCaseRef{UC-001}, \UseCaseRef{UC-005} & TC-013\\
 \end{tabularx}
 \end{landscape}
 
 \subsection{Dynamo Tech Stack Diagram}
 \begin{figure}[h]
-    \includegraphics[width=0.88\textwidth]{eps/Deployment_Diagram1.eps}
+    \includegraphics[width=0.88\textwidth]{eps/dsnDeploymentDiagram.eps}
     \caption{Dynamo technology stack.
     \label{Figure:TechnologyStackDiagram}}
 \end{figure}
