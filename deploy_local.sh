@@ -7,6 +7,9 @@ BACKEND_ENV_FILE="${BACKEND_ENV_FILE:-dynamo-research-backend/.env}"
 START_DB="${START_DB:-auto}"
 DB_CONTAINER=dynamo-db
 
+port_open() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+
+# downloads release
 if [[ $# -ge 1 ]]; then
   TAG="build-$1"
 else
@@ -19,7 +22,14 @@ gh release download "$TAG" --pattern 'Frontend-build-*.zip' --pattern 'Backend-b
 unzip -q "$DEPLOY_DIR"/Frontend-build-*.zip -d "$DEPLOY_DIR/site"
 unzip -q "$DEPLOY_DIR"/Backend-build-*.zip  -d "$DEPLOY_DIR/backend"
 
-# temp database
+if [[ -f "$BACKEND_ENV_FILE" ]]; then
+  cp "$BACKEND_ENV_FILE" "$DEPLOY_DIR/backend/.env"
+  echo "Copied $BACKEND_ENV_FILE into the deployed backend"
+else
+  echo "WARNING: $BACKEND_ENV_FILE not found. Set BACKEND_ENV_FILE=path/to/.env if it lives elsewhere."
+fi
+
+# database
 if [[ "$START_DB" != "0" ]]; then
   if port_open 9042; then
     echo "Database already listening on 127.0.0.1:9042"
@@ -34,7 +44,7 @@ if [[ "$START_DB" != "0" ]]; then
         --smp 1 --memory 750M --overprovisioned 1 >/dev/null
     fi
 
-    echo -n "Awaiting database to accept queries"
+    echo -n "Waiting for the database to accept queries (can take a minute)"
     for _ in $(seq 1 60); do
       if docker exec "$DB_CONTAINER" cqlsh -e 'describe keyspaces' >/dev/null 2>&1; then
         echo " ready"; break
@@ -54,25 +64,22 @@ if [[ "$START_DB" != "0" ]]; then
 fi
 
 # backend
-if [[ -f "$BACKEND_ENV_FILE" ]]; then
-  cp "$BACKEND_ENV_FILE" "$DEPLOY_DIR/backend/.env"
-  echo "Copied $BACKEND_ENV_FILE into the deployed backend"
-else
-  echo "Note: no $BACKEND_ENV_FILE found, backend starts without a .env"
-fi
-
 ( cd "$DEPLOY_DIR/backend" && npm ci --omit=dev --silent )
-( cd "$DEPLOY_DIR/backend" && PORT="$API_PORT" npm start ) &
+( cd "$DEPLOY_DIR/backend" && PORT="$API_PORT" exec npm start ) &
 BACKEND_PID=$!
 trap 'echo; echo "Stopping backend"; kill $BACKEND_PID 2>/dev/null || true' EXIT
 
 echo "Waiting for backend on http://localhost:$API_PORT/api/health ..."
+up=0
 for _ in $(seq 1 40); do
-  if curl -sf "http://localhost:$API_PORT/api/health" >/dev/null; then
-    echo "Backend is up"; break
+  if ! kill -0 "$BACKEND_PID" 2>/dev/null; then
+    echo "Backend stopped during startup; see its error above."; exit 1
   fi
+  if curl -sf "http://localhost:$API_PORT/api/health" >/dev/null; then up=1; break; fi
   sleep 0.5
 done
+[[ $up -eq 1 ]] || { echo "Backend did not answer within 20 seconds."; exit 1; }
+echo "Backend is up"
 
 # frontend
 echo "Frontend: http://localhost:$PORT   Backend: http://localhost:$API_PORT"
