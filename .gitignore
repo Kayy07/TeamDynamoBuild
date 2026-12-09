@@ -1,6 +1,6 @@
 #ignore the .env file in the backend directory
-dynamo-research-backend/.env
+backend/.env
 #ignore the uploads directory in the backend directory
-dynamo-research-backend/uploads
+backend/uploads
 #ignore the node_modules directory in the backend directory
-dynamo-research-backend/node_modules/
+backend/node_modules/
