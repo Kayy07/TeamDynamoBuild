@@ -19,27 +19,6 @@ gh release download "$TAG" --pattern 'Frontend-build-*.zip' --pattern 'Backend-b
 unzip -q "$DEPLOY_DIR"/Frontend-build-*.zip -d "$DEPLOY_DIR/site"
 unzip -q "$DEPLOY_DIR"/Backend-build-*.zip  -d "$DEPLOY_DIR/backend"
 
-# backend
-if [[ -f "$BACKEND_ENV_FILE" ]]; then
-  cp "$BACKEND_ENV_FILE" "$DEPLOY_DIR/backend/.env"
-  echo "Copied $BACKEND_ENV_FILE into the deployed backend"
-else
-  echo "Note: no $BACKEND_ENV_FILE found, backend starts without a .env"
-fi
-
-( cd "$DEPLOY_DIR/backend" && npm ci --omit=dev --silent )
-( cd "$DEPLOY_DIR/backend" && PORT="$API_PORT" npm start ) &
-BACKEND_PID=$!
-trap 'echo; echo "Stopping backend"; kill $BACKEND_PID 2>/dev/null || true' EXIT
-
-echo "Waiting for backend on http://localhost:$API_PORT/api/health ..."
-for _ in $(seq 1 40); do
-  if curl -sf "http://localhost:$API_PORT/api/health" >/dev/null; then
-    echo "Backend is up"; break
-  fi
-  sleep 0.5
-done
-
 # temp database
 if [[ "$START_DB" != "0" ]]; then
   if port_open 9042; then
@@ -74,6 +53,26 @@ if [[ "$START_DB" != "0" ]]; then
   fi
 fi
 
+# backend
+if [[ -f "$BACKEND_ENV_FILE" ]]; then
+  cp "$BACKEND_ENV_FILE" "$DEPLOY_DIR/backend/.env"
+  echo "Copied $BACKEND_ENV_FILE into the deployed backend"
+else
+  echo "Note: no $BACKEND_ENV_FILE found, backend starts without a .env"
+fi
+
+( cd "$DEPLOY_DIR/backend" && npm ci --omit=dev --silent )
+( cd "$DEPLOY_DIR/backend" && PORT="$API_PORT" npm start ) &
+BACKEND_PID=$!
+trap 'echo; echo "Stopping backend"; kill $BACKEND_PID 2>/dev/null || true' EXIT
+
+echo "Waiting for backend on http://localhost:$API_PORT/api/health ..."
+for _ in $(seq 1 40); do
+  if curl -sf "http://localhost:$API_PORT/api/health" >/dev/null; then
+    echo "Backend is up"; break
+  fi
+  sleep 0.5
+done
 
 # frontend
 echo "Frontend: http://localhost:$PORT   Backend: http://localhost:$API_PORT"
