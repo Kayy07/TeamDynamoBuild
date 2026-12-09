@@ -107,6 +107,19 @@ jobs:
 
   backend:
     runs-on: ubuntu-latest
+    services:
+      cassandra:
+        image: cassandra:4.1
+        ports:
+          - 9042:9042
+        env:
+          MAX_HEAP_SIZE: 512M
+          HEAP_NEWSIZE: 128M
+        options: >-
+          --health-cmd "cqlsh -e 'describe keyspaces'"
+          --health-interval 10s
+          --health-timeout 10s
+          --health-retries 20
     defaults:
       run:
         working-directory: ${{ env.BACKEND_DIR }}
@@ -124,6 +137,12 @@ jobs:
         
       - name: Install dependencies
         run: npm ci
+      
+      - name: Create Cassandra keyspace and tables
+        run: |
+          docker exec ${{ job.services.cassandra.id }} cqlsh -e \
+            "CREATE KEYSPACE IF NOT EXISTS dynamo_alpha
+             WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1};"
         
       - name: Auto-test the API
         run: node --test "$GITHUB_WORKSPACE/tests/api.test.mjs"
@@ -145,7 +164,7 @@ jobs:
 
   release:
     if: github.ref == 'refs/heads/main'
-    needs: [build, frontend]
+    needs: [build, frontend, backend]
     runs-on: ubuntu-latest
     steps:
       - name: Download build zips

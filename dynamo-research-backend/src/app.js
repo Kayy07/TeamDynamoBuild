@@ -22,7 +22,7 @@ const app = express();
 
 const frontendOrigin =
     process.env.FRONTEND_ORIGIN ||
-    "http://localhost:4173";
+    "http://localhost:5055";
 
 app.use(cors({
     origin: frontendOrigin,
