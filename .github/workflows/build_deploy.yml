@@ -140,9 +140,9 @@ jobs:
       
       - name: Create Cassandra keyspace and tables
         run: |
-          docker exec ${{ job.services.cassandra.id }} cqlsh -e \
-            "CREATE KEYSPACE IF NOT EXISTS dynamo_alpha
-             WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1};"
+            docker exec ${{ job.services.cassandra.id }} cqlsh -e \
+            "CREATE KEYSPACE IF NOT EXISTS $CASSANDRA_KEYSPACE
+            WITH replication = {'class': 'NetworkTopologyStrategy', 'datacenter1': 1};"
         
       - name: Auto-test the API
         run: node --test "$GITHUB_WORKSPACE/tests/api.test.mjs"

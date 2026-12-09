@@ -54,11 +54,11 @@ if [[ "$START_DB" != "0" ]]; then
     docker exec "$DB_CONTAINER" cqlsh -e 'describe keyspaces' >/dev/null 2>&1 \
       || { echo; echo "Database did not start. Check: docker logs $DB_CONTAINER"; exit 1; }
   fi
-
+  
   KEYSPACE="${KEYSPACE:-$(grep -iE '^[A-Z_]*KEYSPACE=' "$DEPLOY_DIR/backend/.env" 2>/dev/null | head -n1 | cut -d= -f2- | tr -d "\"' \r" || true)}"
   if [[ -n "$KEYSPACE" ]] && docker ps --format '{{.Names}}' | grep -qx "$DB_CONTAINER"; then
     docker exec "$DB_CONTAINER" cqlsh -e \
-      "CREATE KEYSPACE IF NOT EXISTS $KEYSPACE WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1};"
+      "CREATE KEYSPACE IF NOT EXISTS $KEYSPACE WITH replication = {'class': 'NetworkTopologyStrategy', 'datacenter1': 1};"
     echo "Keyspace $KEYSPACE is ready"
   fi
 fi
