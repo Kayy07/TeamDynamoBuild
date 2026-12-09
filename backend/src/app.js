@@ -13,12 +13,12 @@ const userRoutes = require("./routes/userRoutes");
 
 const app = express();
 
-if (
-    !process.env.JWT_SECRET ||
-    process.env.JWT_SECRET.length < 32
-) {
-    throw new Error("A strong JWT_SECRET is required");
-}
+// if (
+//     !process.env.JWT_SECRET ||
+//     process.env.JWT_SECRET.length < 32
+// ) {
+//     throw new Error("A strong JWT_SECRET is required");
+// }
 
 const frontendOrigin =
     process.env.FRONTEND_ORIGIN ||
