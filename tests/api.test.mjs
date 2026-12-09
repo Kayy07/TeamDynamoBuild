@@ -2,7 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 
-const PORT = process.env.API_TEST_PORT || '7143';
+const PORT = process.env.API_TEST_PORT || '4173';
 const BASE = `http://localhost:${PORT}`;
 const HEALTH = process.env.HEALTH_PATH || '/api/health';
 const isWin = process.platform === 'win32';
