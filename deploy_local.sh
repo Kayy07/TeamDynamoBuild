@@ -3,7 +3,9 @@ set -euo pipefail
 PORT="${PORT:-4173}"
 API_PORT="${API_PORT:-5000}"
 DEPLOY_DIR="${DEPLOY_DIR:-$HOME/dynamo-deploy}"
-BACKEND_ENV_FILE="${BACKEND_ENV_FILE:-backend/.env}"
+BACKEND_ENV_FILE="${BACKEND_ENV_FILE:-dynamo-research-backend/.env}"
+START_DB="${START_DB:-auto}"
+DB_CONTAINER=dynamo-db
 
 if [[ $# -ge 1 ]]; then
   TAG="build-$1"
@@ -37,6 +39,41 @@ for _ in $(seq 1 40); do
   fi
   sleep 0.5
 done
+
+# temp database
+if [[ "$START_DB" != "0" ]]; then
+  if port_open 9042; then
+    echo "Database already listening on 127.0.0.1:9042"
+  else
+    command -v docker >/dev/null || { echo "Docker is needed to start the local database (or run with START_DB=0)"; exit 1; }
+    if docker ps -a --format '{{.Names}}' | grep -qx "$DB_CONTAINER"; then
+      echo "Starting existing database container $DB_CONTAINER"
+      docker start "$DB_CONTAINER" >/dev/null
+    else
+      echo "Creating ScyllaDB container $DB_CONTAINER"
+      docker run -d --name "$DB_CONTAINER" -p 9042:9042 scylladb/scylla \
+        --smp 1 --memory 750M --overprovisioned 1 >/dev/null
+    fi
+
+    echo -n "Awaiting database to accept queries"
+    for _ in $(seq 1 60); do
+      if docker exec "$DB_CONTAINER" cqlsh -e 'describe keyspaces' >/dev/null 2>&1; then
+        echo " ready"; break
+      fi
+      echo -n "."; sleep 3
+    done
+    docker exec "$DB_CONTAINER" cqlsh -e 'describe keyspaces' >/dev/null 2>&1 \
+      || { echo; echo "Database did not start. Check: docker logs $DB_CONTAINER"; exit 1; }
+  fi
+
+  KEYSPACE="${KEYSPACE:-$(grep -iE '^[A-Z_]*KEYSPACE=' "$DEPLOY_DIR/backend/.env" 2>/dev/null | head -n1 | cut -d= -f2- | tr -d "\"' \r" || true)}"
+  if [[ -n "$KEYSPACE" ]] && docker ps --format '{{.Names}}' | grep -qx "$DB_CONTAINER"; then
+    docker exec "$DB_CONTAINER" cqlsh -e \
+      "CREATE KEYSPACE IF NOT EXISTS $KEYSPACE WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1};"
+    echo "Keyspace $KEYSPACE is ready"
+  fi
+fi
+
 
 # frontend
 echo "Frontend: http://localhost:$PORT   Backend: http://localhost:$API_PORT"
