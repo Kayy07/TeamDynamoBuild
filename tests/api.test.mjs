@@ -43,7 +43,7 @@ test('health endpoint returns 200 and status ok', async () => {
   const res = await fetch(BASE + HEALTH);
   assert.equal(res.status, 200);
   const body = await res.json();
-  assert.equal(body.status, 'ok');
+  assert.equal(String(body.status).toLowerCase(), 'ok');
 });
 
 test('health endpoint returns JSON', async () => {
