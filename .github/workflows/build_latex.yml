@@ -13,7 +13,8 @@ on:
 env:
   REPORT_DIR: 2026F_SSW423_Group_01_Dynamo
   REPORT_NAME: SeniorDesignReportTemplate
-  FRONTEND_DIR: dynamo-research-frontend 
+  FRONTEND_DIR: dynamo-research-frontend
+  BACKEND_DIR: dynamo-research-backend
 
 permissions:
   contents: write
@@ -101,6 +102,44 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Frontend-build-${{ github.run_number }}
+          path: out/*.zip
+          retention-days: 90
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ env.BACKEND_DIR }}
+        
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ${{ env.BACKEND_DIR }}/package-lock.json
+        
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Auto-test the API
+        run: node --test "$GITHUB_WORKSPACE/tests/api.test.mjs"
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        
+      - name: Zip the backend (no node_modules, no secrets)
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          zip -r "$GITHUB_WORKSPACE/out/Backend-build-${{ github.run_number }}.zip" . \
+            -x "node_modules/*" ".env" ".env.*"
+
+      - name: Upload backend zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: Backend-build-${{ github.run_number }}
           path: out/*.zip
           retention-days: 90
 

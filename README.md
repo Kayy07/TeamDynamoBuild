@@ -23,3 +23,14 @@ __Smoke Test__
 Smoke test for the frontend build. Uses Node's built-in test runner,
 so it needs no extra packages: run with `node --test tests/smoke.test.mjs`
 from the frontend folder after `npm run build`.
+
+__Backend Test__
+Auto-test for the Express backend. Uses Node's built-in test runner and
+fetch, so it needs no extra packages (Node 18+).
+
+Run from the backend folder:  node --test ../tests/api.test.mjs
+
+It starts the server with `npm start` on a test port, waits for the health
+endpoint, runs the checks, then stops the server.
+    API_TEST_PORT  port to start the server on (default 5055)
+    HEALTH_PATH    health route (default /api/health)

@@ -1,0 +1,6 @@
+#ignore the .env file in the backend directory
+backend/.env
+#ignore the uploads directory in the backend directory
+backend/uploads
+#ignore the node_modules directory in the backend directory
+backend/node_modules/
