@@ -5,11 +5,13 @@ API_PORT="${API_PORT:-5000}"
 DEPLOY_DIR="${DEPLOY_DIR:-$HOME/dynamo-deploy}"
 BACKEND_ENV_FILE="${BACKEND_ENV_FILE:-dynamo-research-backend/.env}"
 START_DB="${START_DB:-auto}"
-DB_CONTAINER=dynamo-db
+SCHEMA_FILE="${SCHEMA_FILE:-dynamo-research-backend/schema.cql}"
+DB_CONTAINER=dynamo-scylladb   # container_name in docker-compose.yml
+COMPOSE_FILE="${COMPOSE_FILE:-dynamo-research-backend/docker-compose.yml}"
 
 port_open() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
 
-# downloads release
+# download release
 if [[ $# -ge 1 ]]; then
   TAG="build-$1"
 else
@@ -25,6 +27,10 @@ unzip -q "$DEPLOY_DIR"/Backend-build-*.zip  -d "$DEPLOY_DIR/backend"
 if [[ -f "$BACKEND_ENV_FILE" ]]; then
   cp "$BACKEND_ENV_FILE" "$DEPLOY_DIR/backend/.env"
   echo "Copied $BACKEND_ENV_FILE into the deployed backend"
+  grep -v '^FRONTEND_ORIGIN=' "$DEPLOY_DIR/backend/.env" > "$DEPLOY_DIR/backend/.env.tmp" || true
+  echo "FRONTEND_ORIGIN=http://localhost:$PORT" >> "$DEPLOY_DIR/backend/.env.tmp"
+  mv "$DEPLOY_DIR/backend/.env.tmp" "$DEPLOY_DIR/backend/.env"
+  echo "Set FRONTEND_ORIGIN=http://localhost:$PORT for the deployed backend"
 else
   echo "WARNING: $BACKEND_ENV_FILE not found. Set BACKEND_ENV_FILE=path/to/.env if it lives elsewhere."
 fi
@@ -35,14 +41,9 @@ if [[ "$START_DB" != "0" ]]; then
     echo "Database already listening on 127.0.0.1:9042"
   else
     command -v docker >/dev/null || { echo "Docker is needed to start the local database (or run with START_DB=0)"; exit 1; }
-    if docker ps -a --format '{{.Names}}' | grep -qx "$DB_CONTAINER"; then
-      echo "Starting existing database container $DB_CONTAINER"
-      docker start "$DB_CONTAINER" >/dev/null
-    else
-      echo "Creating ScyllaDB container $DB_CONTAINER"
-      docker run -d --name "$DB_CONTAINER" -p 9042:9042 scylladb/scylla \
-        --smp 1 --memory 750M --overprovisioned 1 >/dev/null
-    fi
+    [[ -f "$COMPOSE_FILE" ]] || { echo "$COMPOSE_FILE not found (set COMPOSE_FILE=path)"; exit 1; }
+    echo "Starting ScyllaDB from $COMPOSE_FILE"
+    docker compose -f "$COMPOSE_FILE" up -d scylladb
 
     echo -n "Waiting for the database to accept queries (can take a minute)"
     for _ in $(seq 1 60); do
@@ -60,6 +61,12 @@ if [[ "$START_DB" != "0" ]]; then
     docker exec "$DB_CONTAINER" cqlsh -e \
       "CREATE KEYSPACE IF NOT EXISTS $KEYSPACE WITH replication = {'class': 'NetworkTopologyStrategy', 'datacenter1': 1};"
     echo "Keyspace $KEYSPACE is ready"
+    if [[ -f "$SCHEMA_FILE" ]]; then
+      docker exec -i "$DB_CONTAINER" cqlsh -k "$KEYSPACE" < "$SCHEMA_FILE"
+      echo "Loaded schema from $SCHEMA_FILE"
+    else
+      echo "WARNING: $SCHEMA_FILE not found, tables were not created"
+    fi
   fi
 fi
 
