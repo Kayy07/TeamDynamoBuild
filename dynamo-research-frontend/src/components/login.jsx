@@ -92,7 +92,7 @@ function Login() {
                 </p>
             </div>
                 <div className="authVersion">
-                Version 1.1.7
+                Version 1.1.10
             </div>
         </div>
     );

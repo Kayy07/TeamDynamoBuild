@@ -32,12 +32,17 @@ function Register() {
     };
 
     return (
-        <>
-            <h2>Registration Form</h2>
+        <div className="authPage">
+            <header className="authHeader">
+                <h1>Dynamo Research</h1>
+            </header>
 
-            <form
-                className="form"
-                onSubmit={handleSubmit(onSubmit)}
+            <div className="authCard">
+                <h2>Create Your Account</h2>
+
+                <form
+                    className="form"
+                    onSubmit={handleSubmit(onSubmit)}
             >
                 <input
                     type="text"
@@ -69,7 +74,11 @@ function Register() {
                 <input
                     type="email"
                     {...register("email", {
-                        required: "Email is mandatory"
+                        required: "Email is mandatory",
+                        pattern: {
+                            value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                            message: "Please enter a valid email address"
+                        }
                     })}
                     placeholder="Email"
                     autoComplete="email"
@@ -117,8 +126,7 @@ function Register() {
                             : "Register"
                     }
                     disabled={isSubmitting}
-                    style={{ backgroundColor: "#a1eafb" }}
-                />
+                    />
             </form>
 
             <p>
@@ -127,7 +135,12 @@ function Register() {
                     here
                 </Link>
             </p>
-        </>
+        </div>
+
+        <div className="authVersion">
+            Version 1.1.7
+        </div>
+    </div>
     );
 }
 

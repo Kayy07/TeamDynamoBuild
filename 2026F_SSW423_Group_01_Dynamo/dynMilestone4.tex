@@ -1,0 +1,41 @@
+\chapter{Milestone 4 - Frontend Development and Improvements}
+\ChapterLabel{Milestone4}
+
+\section{Frontend Class Refactoring}
+
+For Milestone 4, we updated Dynamo's frontend API code
+to use classes instead of separate functions. This helped
+us group related methods together and made the code
+easier to organize and maintain.
+
+The changes were made in the \texttt{src/services/api.js} file. We created five classes: \texttt{ApiClient}, \texttt{AuthenticationService}, \texttt{FileService},
+\texttt{SearchService}, and \texttt{ResearchPaperService}.
+
+\section{Frontend API Class Diagram}
+
+The class diagram below shows how the five classes are organized and connected.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[
+        width=\textwidth,
+        height=0.75\textheight,
+        keepaspectratio
+    ]{png/FrontendAPIClassDiagram.png}
+    \caption{Dynamo Frontend API Class Diagram}
+    \label{fig:DynamoFrontendClassDiagram}
+\end{figure}
+
+\section{Class Responsibilities}
+
+The \texttt{ApiClient} class handles HTTP requests, server responses, and errors. It's shared by the other four classes so that the same request-handling code doesn't need to be repeated.
+
+The \texttt{AuthenticationService} class handles registration, login, logout, and retrieving the currently authenticated user.
+
+The \texttt{FileService} class handles requests for uploading research files and retrieving files associated with a paper.
+
+The \texttt{SearchService} class handles requests for searching research content.
+
+The \texttt{ResearchPaperService} class handles requests for creating research papers and retrieving paper information.
+
+Each service class uses an instance of \texttt{ApiClient}. These relationships are shown in the diagram under the logical package \texttt{dyn::frontend::services}.

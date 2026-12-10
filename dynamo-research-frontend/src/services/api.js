@@ -1,143 +1,204 @@
-async function handleResponse(response) {
+export class ApiClient {
+    async handleResponse(response) {
 
-    const data = await response.json().catch(() => null)
+        const data = await response.json().catch(() => null)
 
-    if (!response.ok) {
+        if (!response.ok) {
 
-        const error = new Error(
-            data?.error ||
-            `Request failed (${response.status})`
-        )
+            const error = new Error(
+                data?.error ||
+                `Request failed (${response.status})`
+            );
 
-        error.status = response.status
+            error.status = response.status
 
-        throw error
+            throw error
+        }
+
+        if (data === null) {
+            throw new Error('Invalid response from server')
+        }
+
+        return data
     }
 
-    if (data === null) {
-        throw new Error('Invalid response from server')
+    async request(url, options = {}) {
+        const response = await fetch(url, {
+            credentials: "include",
+            ...options
+        });
+
+        return this.handleResponse(response)
     }
 
-    return data
+    async authRequest(endpoint, method, body) {
+
+        return this.request(`/api/auth/${endpoint}`, {
+            method,
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            ...(body ? {
+                body: JSON.stringify(body)
+            } : {})
+        });
+    }
 }
 
-// Upload a research file
-export async function uploadFile(file) {
+// Handles research file operations
+export class FileService {
 
-    const formData = new FormData()
+    constructor(apiClient) {
+        this.apiClient = apiClient;
+    }
 
-    formData.append('file', file)
+    uploadFile(file) {
+        const formData = new FormData()
 
-    const response = await fetch('/api/files', {
-        method: 'POST',
-        credentials: 'include',
-        body: formData
-    })
+        formData.append('file', file)
 
-    return handleResponse(response)
+        return this.apiClient.request('/api/files', {
+            method: 'POST',
+            body: formData
+        });
+    }
+
+    getPaperFiles(paperId) {
+
+        return this.apiClient.request(
+            `/api/papers/${paperId}/files`,
+        );
+    }
 }
 
-// Retrieve files associated with a paper
-export async function getPaperFiles(paperId) {
+// Handles searching for research papers
+export class SearchService {
 
-    const response = await fetch(
-        `/api/papers/${paperId}/files`,
-        {
-            credentials: 'include'
-        }
-    )
+    constructor(apiClient) {
+        this.apiClient = apiClient;
+    }
 
-    return handleResponse(response)
+    searchResearch(query, type = 'all') {
+        const params = new URLSearchParams({
+            q: query,
+            type
+        });
+
+        return this.apiClient.request(
+            `/api/search?${params.toString()}`
+        );
+    }
 }
 
-export async function searchResearch(query, type = 'all') {
-    const params = new URLSearchParams({
-        q: query,
-        type
-    })
+// Handles authentication-related API requests
+export class AuthenticationService {
 
-    const response = await fetch(
-        `/api/search?${params.toString()}`,
-        {
-            credentials: 'include'
-        }
-    )
+    constructor(apiClient) {
+        this.apiClient = apiClient;
+    }
 
-    return handleResponse(response)
+    registerUser(username, email, password) {
+        return this.apiClient.authRequest('register', 'POST', {
+            username,
+            email,
+            password
+        });
+    }
+
+    loginUser(email, password) {
+        return this.apiClient.authRequest('login', 'POST', {
+            email,
+            password
+        });
+    }
+
+    logoutUser() {
+        return this.apiClient.authRequest('logout', 'POST')
+    }
+
+    getCurrentUser() {
+        return this.apiClient.authRequest('me', 'GET')
+    }
+
 }
 
-// Authentication requests
-async function authRequest(endpoint, method, body) {
+// Handles research paper operations
+export class ResearchPaperService {
 
-    const response = await fetch(`/api/auth/${endpoint}`, {
-        method,
-        credentials: 'include',
+    constructor(apiClient) {
+        this.apiClient = apiClient;
+    }
 
-        headers: {
-            'Content-Type': 'application/json'
-        },
+    createPaper(paperData) {
 
-        ...(body ? {
-            body: JSON.stringify(body)
-        } : {})
-    })
+        return this.apiClient.request(
+            '/api/papers',
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
 
-    return handleResponse(response)
+                body: JSON.stringify(paperData)
+            });
+    }
+
+    getPaper(paperId) {
+
+        return this.apiClient.request(
+            `/api/papers/${paperId}`
+        );
+
+    }
+
 }
 
+export const apiClient = new ApiClient();
+export const authenticationService = new AuthenticationService(apiClient);
+export const fileService = new FileService(apiClient);
+export const searchService = new SearchService(apiClient);
+export const researchPaperService = new ResearchPaperService(apiClient);
+
+// Keep existing function exports used by other components (temporary)
 export function registerUser(username, email, password) {
-
-    return authRequest('register', 'POST', {
+    return authenticationService.registerUser(
         username,
         email,
         password
-    })
+    );
 }
 
 export function loginUser(email, password) {
-
-    return authRequest('login', 'POST', {
+    return authenticationService.loginUser(
         email,
         password
-    })
+    );
 }
 
 export function logoutUser() {
-
-    return authRequest('logout', 'POST')
+    return authenticationService.logoutUser();
 }
 
 export function getCurrentUser() {
-
-    return authRequest('me', 'GET')
+    return authenticationService.getCurrentUser();
 }
 
-// Create a research paper
-export async function createPaper(paperData) {
-
-    const response = await fetch('/api/papers', {
-        method: 'POST',
-        credentials: 'include',
-
-        headers: {
-            'Content-Type': 'application/json'
-        },
-
-        body: JSON.stringify(paperData)
-    })
-
-    return handleResponse(response)
+export function uploadFile(file) {
+    return fileService.uploadFile(file);
 }
 
-// Retrieve a research paper
-export async function getPaper(paperId) {
+export function getPaperFiles(paperId) {
+    return fileService.getPaperFiles(paperId);
+}
 
-    const response = await fetch(
-        `/api/papers/${paperId}`,
-        {
-            credentials: 'include'
-        }
-    )
+export function searchResearch(query, type = 'all') {
+    return searchService.searchResearch(query, type);
+}
 
-    return handleResponse(response)
+export function createPaper(paperData) {
+    return researchPaperService.createPaper(paperData);
+}
+
+export function getPaper(paperId) {
+    return researchPaperService.getPaper(paperId);
 }
