@@ -5,12 +5,23 @@ The container for our report and soon-to-be-added app image, will hold the autom
 1. The LaTeX file: 
 Runs via terminal and on pushes/PR's to main branch. Compiles the latex file, runs a test check and exports in zip
 
-2. Deployment Shell Script: 
+2. Scripts
+__Deployment__
 !/usr/bin/env bash Deploy a CI-built frontend to localhost.
 
 Usage: ./deploy_local.sh # latest build from GitHub Releases ./deploy_local.sh 42 # a specific build number (build-42) PORT=8080 ./deploy_local.sh # pick a different port
 
 Needs: gh (logged in with gh auth login), unzip, and Node (for npx).
+
+__Local APIs__
+Serve the built frontend AND forward API calls to the backend, like Vite's
+dev-server proxy does. No packages needed (Node 18+).
+
+Usage: node serve_local.mjs <site-folder>
+  PORT        frontend port            (default 4173)
+  API_TARGET  where the backend runs   (default http://localhost:5000)
+  API_PREFIX  paths sent to backend    (default /api)
+
 
 3. Tests
 __Shell Script__
