@@ -5,8 +5,8 @@ API_PORT="${API_PORT:-5000}"
 DEPLOY_DIR="${DEPLOY_DIR:-$HOME/dynamo-deploy}"
 BACKEND_ENV_FILE="${BACKEND_ENV_FILE:-dynamo-research-backend/.env}"
 START_DB="${START_DB:-auto}"
-SCHEMA_FILE="${SCHEMA_FILE:-dynamo-research-backend/schema.cql}"
-DB_CONTAINER=dynamo-scylladb   # container_name in docker-compose.yml
+SCHEMA_FILE="${SCHEMA_FILE:-dynamo-research-database/database/init.cql}"
+DB_CONTAINER=dynamo-scylladb  
 COMPOSE_FILE="${COMPOSE_FILE:-dynamo-research-backend/docker-compose.yml}"
 
 port_open() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
@@ -59,7 +59,7 @@ if [[ "$START_DB" != "0" ]]; then
   KEYSPACE="${KEYSPACE:-$(grep -iE '^[A-Z_]*KEYSPACE=' "$DEPLOY_DIR/backend/.env" 2>/dev/null | head -n1 | cut -d= -f2- | tr -d "\"' \r" || true)}"
   if [[ -n "$KEYSPACE" ]] && docker ps --format '{{.Names}}' | grep -qx "$DB_CONTAINER"; then
     docker exec "$DB_CONTAINER" cqlsh -e \
-      "CREATE KEYSPACE IF NOT EXISTS $KEYSPACE WITH replication = {'class': 'NetworkTopologyStrategy', 'datacenter1': 1};"
+      "CREATE KEYSPACE IF NOT EXISTS $KEYSPACE WITH replication = {'class': 'NetworkTopologyStrategy', 'datacenter1': 1} AND tablets = {'enabled': false};"
     echo "Keyspace $KEYSPACE is ready"
     if [[ -f "$SCHEMA_FILE" ]]; then
       docker exec -i "$DB_CONTAINER" cqlsh -k "$KEYSPACE" < "$SCHEMA_FILE"

@@ -158,8 +158,8 @@ jobs:
       - name: Create keyspace and load schema
         run: |
           docker exec dynamo-scylladb cqlsh -e \
-            "CREATE KEYSPACE IF NOT EXISTS $DB_KEYSPACE
-             WITH replication = {'class': 'NetworkTopologyStrategy', 'datacenter1': 1};"
+          "CREATE KEYSPACE IF NOT EXISTS $DB_KEYSPACE
+          WITH replication = {'class': 'NetworkTopologyStrategy', 'datacenter1': 1} AND tablets = {'enabled': false};"
           docker exec -i dynamo-scylladb cqlsh -k "$DB_KEYSPACE" < "$GITHUB_WORKSPACE/$SCHEMA_FILE"
           echo "Tables in $DB_KEYSPACE:"
           docker exec dynamo-scylladb cqlsh -k "$DB_KEYSPACE" -e "DESCRIBE TABLES"
