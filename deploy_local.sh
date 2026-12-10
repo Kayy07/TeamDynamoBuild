@@ -29,7 +29,7 @@ else
   echo "WARNING: $BACKEND_ENV_FILE not found. Set BACKEND_ENV_FILE=path/to/.env if it lives elsewhere."
 fi
 
-# database
+# db
 if [[ "$START_DB" != "0" ]]; then
   if port_open 9042; then
     echo "Database already listening on 127.0.0.1:9042"
@@ -58,7 +58,7 @@ if [[ "$START_DB" != "0" ]]; then
   KEYSPACE="${KEYSPACE:-$(grep -iE '^[A-Z_]*KEYSPACE=' "$DEPLOY_DIR/backend/.env" 2>/dev/null | head -n1 | cut -d= -f2- | tr -d "\"' \r" || true)}"
   if [[ -n "$KEYSPACE" ]] && docker ps --format '{{.Names}}' | grep -qx "$DB_CONTAINER"; then
     docker exec "$DB_CONTAINER" cqlsh -e \
-      "CREATE KEYSPACE IF NOT EXISTS dynamo_alpha WITH replication = {'class': 'NetworkTopologyStrategy', 'datacenter1': 1};"
+      "CREATE KEYSPACE IF NOT EXISTS $KEYSPACE WITH replication = {'class': 'NetworkTopologyStrategy', 'datacenter1': 1};"
     echo "Keyspace $KEYSPACE is ready"
   fi
 fi
@@ -82,5 +82,6 @@ done
 echo "Backend is up"
 
 # frontend
-echo "Frontend: http://localhost:$PORT   Backend: http://localhost:$API_PORT"
-npx --yes serve -s "$DEPLOY_DIR/site" -l "$PORT"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+echo "Backend: http://localhost:$API_PORT"
+PORT="$PORT" API_TARGET="http://localhost:$API_PORT" node "$SCRIPT_DIR/serve_local.mjs" "$DEPLOY_DIR/site"
